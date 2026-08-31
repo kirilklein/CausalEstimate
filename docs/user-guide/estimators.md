@@ -11,7 +11,6 @@ All estimators share the same pattern: configure columns and effect type in the 
 | TMLE      | ✓   | ✓   | ✓  | –   | ✓   |
 | Matching  | ✓*  | –   | –  | –   | ✓*  |
 
-ATE: average treatment effect · ATT: ATE on the treated · RR: risk ratio · RRT: risk ratio on the treated · ARR: absolute risk reduction.
 
 \* With a caliper, the matched population is strictly neither the full nor the treated population; interpret accordingly.
 

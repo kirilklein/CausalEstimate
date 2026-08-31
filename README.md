@@ -102,7 +102,6 @@ Bootstrap resampling is not seeded, so your numbers will differ slightly.
 | TMLE      | ✓   | ✓   | ✓  | –   | ✓   |
 | Matching  | ✓*  | –   | –  | –   | ✓*  |
 
-ATE: average treatment effect · ATT: ATE on the treated · RR: risk ratio · RRT: risk ratio on the treated · ARR: absolute risk reduction.
 \* With a caliper the matched population is neither the full nor the treated population; interpret accordingly.
 
 - **Diagnostics** (`CausalEstimate.diagnostics`) — covariate balance (`compute_balance_table`, `check_balance`; SMD with pooled unweighted SD, as in cobalt), positivity/overlap metrics, effective sample size and weight summaries.
