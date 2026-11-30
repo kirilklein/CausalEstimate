@@ -204,6 +204,10 @@ def estimate_arm_fluctuation(
     within 1e-13 of 0 or 1, so the clamp costs nothing numerically and only
     prevents overflow.
 
+    If the GLM does not converge or returns a non-finite shift, fall back to
+    one Newton step from epsilon = 0. This need not solve the score equation;
+    the downstream score diagnostic still checks the resulting predictions.
+
     Parameters
     ----------
     Y: Observed outcomes.
@@ -221,7 +225,8 @@ def estimate_arm_fluctuation(
         )
         return 0.0
 
-    offset = logit(np.clip(Q, q_eps, 1 - q_eps))
+    Q_clipped = np.clip(Q, q_eps, 1 - q_eps)
+    offset = logit(Q_clipped)
 
     def score(epsilon: float) -> float:
         return float(np.sum(w * (Y - expit(offset + epsilon))))
@@ -251,11 +256,24 @@ def estimate_arm_fluctuation(
     if not fit.converged or not np.isfinite(epsilon):
         warnings.warn(
             f"The GLM fluctuation for the {label} arm did not converge; "
-            "falling back to epsilon = 0, i.e. the untargeted fit for this "
-            "arm.",
+            "falling back to a one-step Newton estimate.",
             RuntimeWarning,
         )
-        return 0.0
+        initial_score = np.sum(w * (Y - Q_clipped))
+        # w is a frequency weight, not a regression covariate: do not square it.
+        information = np.sum(w * Q_clipped * (1 - Q_clipped))
+        if (
+            not np.isfinite(initial_score)
+            or not np.isfinite(information)
+            or information <= 0
+        ):
+            warnings.warn(
+                f"Invalid score or information in the {label} arm's one-step "
+                "Newton estimate; returning epsilon = np.nan.",
+                RuntimeWarning,
+            )
+            return np.nan
+        return float(np.clip(initial_score / information, -max_shift, max_shift))
 
     return epsilon
 

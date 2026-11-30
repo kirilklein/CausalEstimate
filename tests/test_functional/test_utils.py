@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from scipy.special import expit, logit
@@ -251,6 +252,43 @@ class TestEstimateArmFluctuation(unittest.TestCase):
         Q_boundary = np.array([0.0, 1.0, 0.5, 0.0, 1.0, 0.5])
         epsilon = estimate_arm_fluctuation(self.Y, Q_boundary, self.w, "treated")
         self.assertTrue(np.isfinite(epsilon))
+
+    def test_failed_glm_uses_weighted_newton_step(self):
+        # The weighted event rate is 3/4, so at Q=1/2 the Newton step is 1.
+        Y = np.array([1.0, 0.0, 0.0])
+        Q = np.full(3, 0.5)
+        for converged, params in ((False, [0.0]), (True, [np.nan])):
+            for scale in (1.0, 10.0):
+                with self.subTest(converged=converged, scale=scale):
+                    w = scale * np.array([3.0, 1.0, 0.0])
+                    with patch(
+                        "CausalEstimate.estimators.functional.utils.GLM"
+                    ) as glm:
+                        glm.return_value.fit.return_value.converged = converged
+                        glm.return_value.fit.return_value.params = params
+                        with self.assertWarnsRegex(RuntimeWarning, "one-step Newton"):
+                            epsilon = estimate_arm_fluctuation(Y, Q, w, "treated")
+                    self.assertAlmostEqual(epsilon, 1.0)
+                    Q_star = expit(logit(Q) + epsilon)
+                    self.assertTrue(np.all(np.isfinite(Q_star)))
+                    self.assertLess(
+                        abs(np.sum(w * (Y - Q_star))), abs(np.sum(w * (Y - Q)))
+                    )
+
+    def test_newton_fallback_respects_shift_bound(self):
+        for prediction, expected in ((0.0, 30.0), (1.0, -30.0)):
+            with self.subTest(prediction=prediction):
+                with patch("CausalEstimate.estimators.functional.utils.GLM") as glm:
+                    glm.return_value.fit.return_value.converged = False
+                    glm.return_value.fit.return_value.params = [0.0]
+                    with self.assertWarnsRegex(RuntimeWarning, "one-step Newton"):
+                        epsilon = estimate_arm_fluctuation(
+                            np.array([1.0, 0.0]),
+                            np.full(2, prediction),
+                            np.ones(2),
+                            "treated",
+                        )
+                self.assertEqual(epsilon, expected)
 
 
 class TestTargetOutcomeModels(unittest.TestCase):
