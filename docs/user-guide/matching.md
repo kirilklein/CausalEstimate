@@ -1,6 +1,6 @@
 # Matching
 
-CausalEstimate supports both **optimal** and **greedy** (a.k.a. eager) propensity-score matching.
+CausalEstimate supports fixed-ratio **optimal** and **greedy** (a.k.a. eager) propensity-score matching without replacement.
 
 ```python
 import pandas as pd
@@ -30,6 +30,6 @@ Both functions return a DataFrame of matched pairs (or sets) with columns like `
 **Optimal** matching minimizes the total propensity-score distance across all pairs; **eager** matching assigns the nearest available control to each treated unit in turn (faster, but can be globally suboptimal).
 
 !!! note "Interpreting matched estimates"
-    With a caliper, unmatched units are dropped, so the matched population is strictly neither the full population (ATE) nor the treated population (ATT). The `Matching` estimator reports it as ATE with this caveat.
+    When every treated unit is retained, matching treated units to controls targets the average treatment effect among the treated (ATT). With a caliper, unmatched treated units are dropped, so the estimate instead applies to the matched treated subset. Neither design estimates the population ATE.
 
 See the [API Reference](../api/matching.md) for full signatures.

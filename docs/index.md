@@ -1,16 +1,16 @@
 # CausalEstimate
 
-**CausalEstimate** is a Python library for **causal inference**: it estimates treatment effects from observational data using doubly robust techniques such as **Targeted Maximum Likelihood Estimation (TMLE)**, alongside **propensity score**-based methods like inverse probability weighting (IPW) and matching.
+**CausalEstimate** is a Python library for **causal inference**: it estimates treatment effects from observational data using doubly robust techniques such as **Targeted Maximum Likelihood Estimation (TMLE)**, alongside **propensity score**-based methods like inverse probability weighting (IPW).
 
 ## Why CausalEstimate?
 
-Libraries like [DoWhy](https://github.com/py-why/dowhy), [EconML](https://github.com/py-why/EconML), and [causallib](https://github.com/BiomedSciAI/causallib) are powerful, but they couple effect estimation to their own model-fitting pipelines. CausalEstimate takes the opposite approach:
+Many causal-inference libraries combine model fitting and effect estimation. CausalEstimate keeps the two separate:
 
-- **Bring your own predictions.** You fit propensity scores and outcome models however you like — scikit-learn, XGBoost, a deep model, or scores from an external system. CausalEstimate takes the resulting columns and estimates effects.
-- **Pandas-native.** Input is a plain DataFrame with named columns; output is a plain dictionary. No wrappers, no custom data containers.
-- **Lightweight.** A small dependency footprint (numpy, pandas, scipy, scikit-learn, statsmodels) and a focused scope: average effects with doubly robust estimators, matching, and bootstrap inference.
+- **Bring your own predictions.** Fit propensity and outcome models with scikit-learn, XGBoost, a deep model, or an external system. CausalEstimate uses the resulting columns to estimate effects.
+- **Pandas-native.** Pass a DataFrame with named columns and get back a plain dictionary.
+- **Focused.** Estimate ATE, ATT, and risk ratios. TMLE includes influence-curve standard errors, while bootstrap confidence intervals are available for IPW, AIPW, and TMLE. Built-in diagnostics help assess overlap, covariate balance, and weights.
 
-Reach for DoWhy/EconML instead when you want end-to-end pipelines, causal graphs, or heterogeneous (CATE) estimation.
+Choose [DoWhy](https://github.com/py-why/dowhy) or [EconML](https://github.com/py-why/EconML) instead if you need an end-to-end modeling pipeline, causal-graph construction, or heterogeneous treatment effects.
 
 ## Quick example
 

@@ -11,7 +11,7 @@
 
 📖 **Documentation**: [kirilklein.github.io/CausalEstimate](https://kirilklein.github.io/CausalEstimate/)
 
-CausalEstimate estimates causal effects from observational data using TMLE, AIPW, inverse probability weighting, and matching. Provide the propensity scores and outcome predictions from your own models as columns in a pandas DataFrame.
+CausalEstimate estimates causal effects from observational data using TMLE, AIPW, and inverse probability weighting. Provide the propensity scores and outcome predictions from your own models as columns in a pandas DataFrame.
 
 ---
 
@@ -21,7 +21,7 @@ Many causal-inference libraries combine model fitting and effect estimation. Cau
 
 - **Bring your own predictions.** Fit propensity and outcome models with scikit-learn, XGBoost, a deep model, or an external system. CausalEstimate uses the resulting columns to estimate effects.
 - **Pandas-native.** Pass a DataFrame with named columns and get back a plain dictionary.
-- **Focused.** Estimate ATE, ATT, and risk ratios. TMLE includes influence-curve standard errors, and every estimator supports bootstrap confidence intervals. Built-in diagnostics help assess overlap, covariate balance, and weights.
+- **Focused.** Estimate ATE, ATT, and risk ratios. TMLE includes influence-curve standard errors, while bootstrap confidence intervals are available for IPW, AIPW, and TMLE. Built-in diagnostics help assess overlap, covariate balance, and weights.
 
 Choose [DoWhy](https://github.com/py-why/dowhy) or [EconML](https://github.com/py-why/EconML) instead if you need an end-to-end modeling pipeline, causal-graph construction, or heterogeneous treatment effects.
 
@@ -83,14 +83,10 @@ To compare several estimators or add bootstrap confidence intervals, see [Multip
 | IPW       | ✓   | ✓   | ✓  | ✓   | ✓   |
 | AIPW      | ✓   | ✓   | –  | –   | ✓   |
 | TMLE      | ✓   | ✓   | ✓  | –   | ✓   |
-| Matching  | ✓*  | –   | –  | –   | ✓*  |
-
-ATE is the average treatment effect, and ATT is the average treatment effect among treated units. RR is the risk ratio, RRT is the risk ratio among treated units, and ARR is the absolute risk reduction.
-\* With a caliper, the matched population is neither the full nor the treated population; interpret accordingly.
 
 - **Diagnostics** (`CausalEstimate.diagnostics`): covariate balance, positivity and overlap metrics, effective sample size, and weight summaries.
 - **Common-support filtering** (`CausalEstimate.filter_common_support`): trim to the propensity-score overlap region.
-- **Matching** (`CausalEstimate.estimators.Matching`): greedy and optimal propensity-score matching with an optional caliper.
+- **Matching** (`CausalEstimate.estimators.Matching`): fixed-ratio greedy or optimal propensity-score matching. It targets ATT when all treated units are retained, or the effect among matched treated units when a caliper excludes some of them.
 - **Synthetic datasets** (`CausalEstimate.datasets`): `load_binary` and `load_binary_with_probas` can return known effects for benchmarking.
 - **Plotting** (`CausalEstimate.vis`): propensity-score and outcome-probability distributions by treatment group.
 
@@ -116,7 +112,7 @@ print(report["positivity"], report["weights"], report["balance_summary"])
 - [Getting Started](https://kirilklein.github.io/CausalEstimate/getting-started/) — installation and the input-data contract
 - [Estimators](https://kirilklein.github.io/CausalEstimate/user-guide/estimators/) — IPW, AIPW, TMLE, Matching
 - [Multiple Estimators & Bootstrap](https://kirilklein.github.io/CausalEstimate/user-guide/multi-estimator/) — compare estimators and add bootstrap confidence intervals
-- [Matching](https://kirilklein.github.io/CausalEstimate/user-guide/matching/) — greedy and optimal propensity-score matching
+- [Matching](https://kirilklein.github.io/CausalEstimate/user-guide/matching/) — fixed-ratio propensity-score matching for ATT or a matched subset
 - [Diagnostics](https://kirilklein.github.io/CausalEstimate/user-guide/diagnostics/) — overlap, weights, covariate balance, and the combined report
 - [Plotting](https://kirilklein.github.io/CausalEstimate/user-guide/plotting/) — propensity-score and outcome-probability distributions
 - [API Reference](https://kirilklein.github.io/CausalEstimate/api/estimators/) — full signatures and docstrings

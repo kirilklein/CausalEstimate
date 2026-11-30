@@ -9,11 +9,8 @@ All estimators share the same pattern: configure columns and effect type in the 
 | IPW       | ✓   | ✓   | ✓  | ✓   | ✓   |
 | AIPW      | ✓   | ✓   | –  | –   | ✓   |
 | TMLE      | ✓   | ✓   | ✓  | –   | ✓   |
-| Matching  | ✓*  | –   | –  | –   | ✓*  |
 
 ATE: average treatment effect · ATT: ATE on the treated · RR: risk ratio · RRT: risk ratio on the treated · ARR: absolute risk reduction.
-
-\* With a caliper, the matched population is strictly neither the full nor the treated population; interpret accordingly.
 
 ## IPW — inverse probability weighting
 
@@ -63,6 +60,6 @@ tmle = TMLE(
 
 ## Matching
 
-Estimates effects by comparing matched treated/control pairs on the propensity score. See [Matching](matching.md) for the standalone matching functions and their options.
+Fixed-ratio matching compares treated units with controls that have similar propensity scores. It targets ATT when all treated units are retained. If a caliper excludes treated units without suitable controls, the estimate instead applies to the matched treated subset. See [Matching](matching.md) for the standalone matching functions and their options.
 
 See the [API Reference](../api/estimators.md) for full signatures.
