@@ -70,7 +70,15 @@ def compute_tmle_rr(
     Estimate the Risk Ratio using TMLE, with optional weight clipping.
     """
     Q_star_1, Q_star_0, Yhat_star, H = compute_estimates(
-        A, Y, ps, Y0_hat, Y1_hat, Yhat, clip_percentile=clip_percentile, eps=eps
+        A,
+        Y,
+        ps,
+        Y0_hat,
+        Y1_hat,
+        Yhat,
+        clip_percentile=clip_percentile,
+        eps=eps,
+        separate_arms=True,
     )
     Q_star_1_m = Q_star_1.mean()
     Q_star_0_m = Q_star_0.mean()
@@ -119,9 +127,17 @@ def compute_estimates(
     Yhat: np.ndarray,
     clip_percentile: float = 1,
     eps: float = 1e-9,
+    separate_arms: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Compute updated outcome estimates using TMLE targeting step.
+
+    With separate_arms=False a single epsilon is fitted on the combined clever
+    covariate, which solves the ATE efficient influence curve. With
+    separate_arms=True one epsilon is fitted per treatment arm, which solves the
+    score equations for mu_1 and mu_0 individually, as required for
+    transformations such as the risk ratio (van der Laan & Rose, 2011, ch. 7).
+
     Returns:
         Q_star_1: Updated outcome estimates under treatment
         Q_star_0: Updated outcome estimates under control
@@ -129,11 +145,22 @@ def compute_estimates(
         H: Clever covariate
     """
     H = compute_clever_covariate_ate(A, ps, clip_percentile=clip_percentile, eps=eps)
-    epsilon = estimate_fluctuation_parameter(H, Y, Yhat)
-    Q_star_1, Q_star_0 = update_estimates(ps, Y0_hat, Y1_hat, epsilon, eps=eps)
+    if separate_arms:
+        treated = A == 1
+        epsilon_1 = estimate_fluctuation_parameter(
+            H[treated], Y[treated], Yhat[treated]
+        )
+        epsilon_0 = estimate_fluctuation_parameter(
+            H[~treated], Y[~treated], Yhat[~treated]
+        )
+    else:
+        epsilon_1 = epsilon_0 = estimate_fluctuation_parameter(H, Y, Yhat)
+    Q_star_1, Q_star_0 = update_estimates(
+        ps, Y0_hat, Y1_hat, epsilon_1, epsilon_0, eps=eps
+    )
 
     Yhat_clipped = np.clip(Yhat, eps, 1 - eps)
-    Yhat_star = expit(logit(Yhat_clipped) + epsilon * H)
+    Yhat_star = expit(logit(Yhat_clipped) + np.where(A == 1, epsilon_1, epsilon_0) * H)
 
     return Q_star_1, Q_star_0, Yhat_star, H
 
@@ -142,11 +169,12 @@ def update_estimates(
     ps: np.ndarray,
     Y0_hat: np.ndarray,
     Y1_hat: np.ndarray,
-    epsilon: float,
+    epsilon_1: float,
+    epsilon_0: float,
     eps: float = 1e-9,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
-    Update the initial outcome estimates using the fluctuation parameter.
+    Update the initial outcome estimates using the fluctuation parameter(s).
     Returns:
         Q_star_1: Updated outcome estimates under treatment
         Q_star_0: Updated outcome estimates under control
@@ -154,7 +182,7 @@ def update_estimates(
     H1 = 1.0 / (ps + eps)
     H0 = -1.0 / (1.0 - ps + eps)
 
-    Q_star_1 = expit(logit(np.clip(Y1_hat, eps, 1 - eps)) + epsilon * H1)
-    Q_star_0 = expit(logit(np.clip(Y0_hat, eps, 1 - eps)) + epsilon * H0)
+    Q_star_1 = expit(logit(np.clip(Y1_hat, eps, 1 - eps)) + epsilon_1 * H1)
+    Q_star_0 = expit(logit(np.clip(Y0_hat, eps, 1 - eps)) + epsilon_0 * H0)
 
     return Q_star_1, Q_star_0

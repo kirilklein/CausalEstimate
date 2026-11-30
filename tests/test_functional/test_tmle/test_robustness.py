@@ -120,11 +120,19 @@ class TestTMLERiskRatioSpecialCases(TestEffectBase):
         Y0_hat_zero = np.full_like(self.Y0_hat, 1e-10)
         Y1_hat_nonzero = np.full_like(self.Y1_hat, 0.5)
         Yhat_mixed = self.A * Y1_hat_nonzero + (1 - self.A) * Y0_hat_zero
+        # Controls must also have no observed events, or per-arm targeting
+        # (correctly) pulls Q_star_0 away from zero.
+        Y_zero_control = self.Y * self.A
 
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             rr_result = compute_tmle_rr(
-                self.A, self.Y, self.ps, Y0_hat_zero, Y1_hat_nonzero, Yhat_mixed
+                self.A,
+                Y_zero_control,
+                self.ps,
+                Y0_hat_zero,
+                Y1_hat_nonzero,
+                Yhat_mixed,
             )
             # Should warn about zero denominator and return inf
             self.assertTrue(
