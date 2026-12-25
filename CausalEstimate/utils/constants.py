@@ -7,8 +7,10 @@ PROBAS_T0_COL = "probas_t0"  # probability of outcome when not treated
 PROBAS_COL = "probas"  # probability of outcome under given treatment
 
 
-OUTCOME_COL = "Y"
-OUTCOME_CF_COL = "Y_cf"
+# Simulation/dataset outcome columns (simulate_binary_data, load_binary*).
+# Distinct from OUTCOME_COL above, the estimators' default outcome column.
+SIM_OUTCOME_COL = "Y"
+SIM_OUTCOME_CF_COL = "Y_cf"
 
 TREATED_PID_COL = "treated_pid_col"
 CONTROL_PID_COL = "control_pid_col"

@@ -6,12 +6,12 @@ import pandas as pd
 from CausalEstimate.datasets import load_binary, load_binary_with_probas
 from CausalEstimate.utils.constants import (
     TREATMENT_COL,
-    OUTCOME_COL,
+    SIM_OUTCOME_COL,
     PS_COL,
     PROBAS_COL,
     PROBAS_T0_COL,
     PROBAS_T1_COL,
-    OUTCOME_CF_COL,
+    SIM_OUTCOME_CF_COL,
 )
 
 
@@ -32,7 +32,13 @@ class TestBinaryDataset(unittest.TestCase):
         self.assertEqual(data.shape, (self.n_samples, 5))
 
         # Test column names
-        expected_columns = {"X1", "X2", TREATMENT_COL, OUTCOME_COL, OUTCOME_CF_COL}
+        expected_columns = {
+            "X1",
+            "X2",
+            TREATMENT_COL,
+            SIM_OUTCOME_COL,
+            SIM_OUTCOME_CF_COL,
+        }
         self.assertEqual(set(data.columns), expected_columns)
 
     def test_binary_values(self):
@@ -44,7 +50,7 @@ class TestBinaryDataset(unittest.TestCase):
         self.assertTrue(treatment_values.issubset({0, 1}))
 
         # Test outcome values
-        outcome_values = set(data[OUTCOME_COL].unique())
+        outcome_values = set(data[SIM_OUTCOME_COL].unique())
         self.assertTrue(outcome_values.issubset({0, 1}))
 
     def test_reproducibility(self):
@@ -92,7 +98,7 @@ class TestBinaryDatasetWithProbas(unittest.TestCase):
             "X1",
             "X2",
             TREATMENT_COL,
-            OUTCOME_COL,
+            SIM_OUTCOME_COL,
             PS_COL,
             PROBAS_COL,
             PROBAS_T0_COL,
@@ -119,7 +125,7 @@ class TestBinaryDatasetWithProbas(unittest.TestCase):
             data[TREATMENT_COL].isin([0, 1]).all(), "Treatment should be binary"
         )
         self.assertTrue(
-            data[OUTCOME_COL].isin([0, 1]).all(), "Outcome should be binary"
+            data[SIM_OUTCOME_COL].isin([0, 1]).all(), "Outcome should be binary"
         )
 
         # Probability ranges
@@ -170,7 +176,7 @@ class TestBinaryDatasetWithProbas(unittest.TestCase):
         ipw = IPW(
             effect_type="ATE",
             treatment_col=TREATMENT_COL,
-            outcome_col=OUTCOME_COL,
+            outcome_col=SIM_OUTCOME_COL,
             ps_col=PS_COL,
         )
         result = ipw.compute_effect(data)

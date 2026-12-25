@@ -6,7 +6,7 @@ from CausalEstimate.simulation.binary_simulation import (
     compute_true_effects,
     simulate_binary_data,
 )
-from CausalEstimate.utils.constants import OUTCOME_CF_COL
+from CausalEstimate.utils.constants import SIM_OUTCOME_CF_COL
 
 # default parameters for a reasonable simulation scenario
 ALPHA = [0.1, 0.3, -0.2, 0.5]  # treatment model parameters
@@ -114,7 +114,7 @@ def load_binary_with_probas(
     """
     data = simulate_binary_data(
         n=n_samples, alpha=ALPHA, beta=BETA, seed=random_state, return_probas=True
-    ).drop(columns=[OUTCOME_CF_COL])
+    ).drop(columns=[SIM_OUTCOME_CF_COL])
 
     if return_params:
         params = {

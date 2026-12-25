@@ -11,16 +11,21 @@ from CausalEstimate.estimators.functional.aipw import (
     compute_aipw_rrt,
 )
 from CausalEstimate.utils.checks import check_inputs, check_required_columns
-from CausalEstimate.utils.constants import BINARY_OUTCOME_EFFECTS
+from CausalEstimate.utils.constants import (
+    BINARY_OUTCOME_EFFECTS,
+    OUTCOME_COL,
+    PS_COL,
+    TREATMENT_COL,
+)
 
 
 class AIPW(BaseEstimator):
     def __init__(
         self,
         effect_type: str = "ATE",
-        treatment_col: str = "treatment",
-        outcome_col: str = "outcome",
-        ps_col: str = "ps",
+        treatment_col: str = TREATMENT_COL,
+        outcome_col: str = OUTCOME_COL,
+        ps_col: str = PS_COL,
         probas_t1_col: str = "probas_t1",
         probas_t0_col: str = "probas_t0",
         clip_percentile: float = 1,

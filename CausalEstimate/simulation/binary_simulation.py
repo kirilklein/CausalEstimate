@@ -3,8 +3,8 @@ import pandas as pd
 from scipy.special import expit as logistic
 
 from CausalEstimate.utils.constants import (
-    OUTCOME_CF_COL,
-    OUTCOME_COL,
+    SIM_OUTCOME_CF_COL,
+    SIM_OUTCOME_COL,
     PROBAS_COL,
     PROBAS_T0_COL,
     PROBAS_T1_COL,
@@ -61,8 +61,8 @@ def simulate_binary_data(
         A DataFrame with columns:
         - "X1", "X2": continuous covariates ~ N(0,1)
         - `<TREATMENT_COL>`: binary treatment assignment A ∼ Bernoulli(sigmoid(alpha⋅[1, X1, X2, …]))
-        - `<OUTCOME_COL>`: observed binary outcome Y ∼ Bernoulli(sigmoid(beta⋅[A, X1, X2, …]))
-        - `<OUTCOME_CF_COL>`: counterfactual outcome Y_cf under the *opposite* treatment A_cf = 1−A.
+        - `<SIM_OUTCOME_COL>`: observed binary outcome Y ∼ Bernoulli(sigmoid(beta⋅[A, X1, X2, …]))
+        - `<SIM_OUTCOME_CF_COL>`: counterfactual outcome Y_cf under the *opposite* treatment A_cf = 1−A.
         - probability columns as described above if `return_probas=True`.
 
     Notes
@@ -109,7 +109,13 @@ def simulate_binary_data(
     Y_cf = rng.binomial(1, q_cf)
 
     data = pd.DataFrame(
-        {"X1": X1, "X2": X2, TREATMENT_COL: A, OUTCOME_COL: Y, OUTCOME_CF_COL: Y_cf}
+        {
+            "X1": X1,
+            "X2": X2,
+            TREATMENT_COL: A,
+            SIM_OUTCOME_COL: Y,
+            SIM_OUTCOME_CF_COL: Y_cf,
+        }
     )
     if return_probas:
         data[PS_COL] = p
