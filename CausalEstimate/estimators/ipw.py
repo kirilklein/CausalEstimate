@@ -8,15 +8,16 @@ from CausalEstimate.estimators.functional.ipw import (
     compute_ipw_risk_ratio,
     compute_ipw_risk_ratio_treated,
 )
+from CausalEstimate.utils.constants import OUTCOME_COL, PS_COL, TREATMENT_COL
 
 
 class IPW(BaseEstimator):
     def __init__(
         self,
         effect_type="ATE",
-        treatment_col="treatment",
-        outcome_col="outcome",
-        ps_col="ps",
+        treatment_col=TREATMENT_COL,
+        outcome_col=OUTCOME_COL,
+        ps_col=PS_COL,
         clip_percentile: float = 1,
         eps: float = 1e-9,
     ):

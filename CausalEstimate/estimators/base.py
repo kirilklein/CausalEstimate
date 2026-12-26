@@ -6,7 +6,12 @@ from typing import List, Literal
 import numpy as np
 import pandas as pd
 
-from CausalEstimate.utils.constants import BINARY_OUTCOME_EFFECTS
+from CausalEstimate.utils.constants import (
+    BINARY_OUTCOME_EFFECTS,
+    OUTCOME_COL,
+    PS_COL,
+    TREATMENT_COL,
+)
 
 
 class BaseEstimator(ABC):
@@ -18,9 +23,9 @@ class BaseEstimator(ABC):
         effect_type: Literal[
             "ATE", "ARR", "ATT", "ATC", "RR", "RRT"
         ] = "ATE",  # if binary it is equivalent
-        treatment_col: str = "treatment",
-        outcome_col: str = "outcome",
-        ps_col: str = "ps",
+        treatment_col: str = TREATMENT_COL,
+        outcome_col: str = OUTCOME_COL,
+        ps_col: str = PS_COL,
     ):
         """
         Base class for all estimators.

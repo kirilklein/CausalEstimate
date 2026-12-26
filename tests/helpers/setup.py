@@ -15,6 +15,7 @@ from CausalEstimate.utils.constants import (
     PROBAS_T0_COL,
     PROBAS_T1_COL,
     PS_COL,
+    SIM_OUTCOME_COL,
     TREATMENT_COL,
 )
 
@@ -32,7 +33,7 @@ def generate_simulation_data(
     data = simulate_binary_data(n, alpha=alpha, beta=beta, seed=seed)
     X_raw = data[["X1", "X2"]].values
     A = data[TREATMENT_COL].values
-    Y = data[OUTCOME_COL].values
+    Y = data[SIM_OUTCOME_COL].values
 
     # 2. Generate nuisance predictions using the assumed (misspecified) model
     ps_model_coeffs = np.array(alpha[:3])
