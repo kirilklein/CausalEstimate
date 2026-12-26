@@ -92,7 +92,7 @@ def check_inputs(
     check_outcome = check_binary_array if binary_outcome else check_finite_array
     check_pred = check_probability_array if binary_outcome else check_finite_array
 
-    check_outcome(Y, variable_names.get(OUTCOME_COL, "Y"))
+    check_outcome(Y, variable_names.get(OUTCOME_COL, variable_names.get("Y", "Y")))
     if Y0_hat is not None:
         check_pred(Y0_hat, variable_names[PROBAS_T0_COL])
     if Y1_hat is not None:
